@@ -12,7 +12,7 @@ cp Info.plist "$APP/Contents/Info.plist"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
 swiftc -O -swift-version 5 -target "$(uname -m)-apple-macos13.0" \
-  Sources/main.swift -o "$APP/Contents/MacOS/InputPrimary"
+  Sources/*.swift -o "$APP/Contents/MacOS/InputPrimary"
 
 codesign --force --sign - "$APP"
 echo "Built $APP"

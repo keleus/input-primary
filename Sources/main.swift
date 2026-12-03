@@ -113,6 +113,7 @@ func appIcon(for bundleID: String) -> NSImage? {
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let store = RuleStore()
+    private let cleanMode = CleanModeController()
     private var lastBundleID: String?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -127,6 +128,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
 
         if let app = NSWorkspace.shared.frontmostApplication { handle(app) }
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        cleanMode.exit(animated: false)
     }
 
     @objc private func appActivated(_ note: Notification) {
@@ -188,6 +193,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 menu.addItem(item)
             }
         }
+
+        menu.addItem(.separator())
+        let cleanItem = ClosureMenuItem("清洁模式") { [weak self] in
+            DispatchQueue.main.async {
+                self?.cleanMode.enter()
+            }
+        }
+        menu.addItem(cleanItem)
 
         menu.addItem(.separator())
         let loginEnabled = SMAppService.mainApp.status == .enabled
